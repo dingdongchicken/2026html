@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《电路原理》第28讲 拓展案例教学设计 — 华为τ定律</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --accent: #ff6f00;
+            --accent-light: #ffa726;
+            --bg-dark: #0d1440;
+            --bg-card: #ffffff;
+            --text-dark: #212121;
+            --text-mid: #546e7a;
+            --text-light: #eceff1;
+            --border: #e0e0e0;
+            --success: #2e7d32;
+            --info: #0277bd;
+            --warn: #f57f17;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-dark);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #0d1440 0%, #1a237e 40%, #0d47a1 100%);
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,111,0,0.15) 0%, transparent 70%);
+            top: -200px; right: -200px;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(57,73,171,0.3) 0%, transparent 70%);
+            bottom: -100px; left: -100px;
+            animation: pulse 5s ease-in-out infinite reverse;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,111,0,0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent-light);
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero h1 {
+            font-size: clamp(28px, 5vw, 52px);
+            color: #fff;
+            font-weight: 800;
+            line-height: 1.3;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 16px;
+        }
+        .hero h1 .highlight {
+            background: linear-gradient(90deg, var(--accent-light), #ffca28);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-sub {
+            font-size: clamp(16px, 2.5vw, 22px);
+            color: rgba(255,255,255,0.7);
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 40px;
+        }
+        .hero-meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.8);
+            font-size: 15px;
+        }
+        .hero-meta-item .icon {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.4);
+            font-size: 13px;
+            animation: bounce 2s ease-in-out infinite;
+            z-index: 1;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+        }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 60px 0 30px;
+        }
+        .section-title .num {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .section-title h2 {
+            font-size: 26px;
+            color: var(--primary);
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.3s;
+        }
+        .card:hover { box-shadow: var(--shadow-hover); }
+
+        /* ===== INFO GRID ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .info-item {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        .info-item h4 {
+            font-size: 13px;
+            color: var(--text-mid);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+        .info-item p {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* ===== FORMULA BOX ===== */
+        .formula-box {
+            background: linear-gradient(135deg, #e8eaf6, #f3e5f5);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            margin: 20px 0;
+            border: 1px solid rgba(26,35,126,0.1);
+        }
+        .formula-box .formula {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+        .formula-box .desc {
+            font-size: 14px;
+            color: var(--text-mid);
+            margin-top: 8px;
+        }
+
+        /* ===== CONCEPT CARDS ===== */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+        .concept-card {
+            border-radius: var(--radius);
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        .concept-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0.06;
+            border-radius: var(--radius);
+        }
+        .concept-card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .concept-card p {
+            font-size: 15px;
+            color: var(--text-mid);
+            line-height: 1.7;
+        }
+        .concept-card.zero-input { background: linear-gradient(135deg, #e3f2fd, #bbdefb); }
+        .concept-card.zero-state { background: linear-gradient(135deg, #f3e5f5, #e1bee7); }
+        .concept-card.full-resp { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); }
+
+        /* ===== COMPARISON TABLE ===== */
+        .compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+            font-size: 15px;
+        }
+        .compare-table thead th {
+            background: var(--primary);
+            color: #fff;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .compare-table tbody td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .compare-table tbody tr:nth-child(even) { background: #f5f5f5; }
+        .compare-table tbody tr:hover { background: #e8eaf6; }
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .tag-old { background: #ffebee; color: #c62828; }
+        .tag-new { background: #e8f5e9; color: #2e7d32; }
+
+        /* ===== ANALOGY BOX ===== */
+        .analogy-box {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin: 24px 0;
+            border-left: 5px solid var(--accent);
+        }
+        .analogy-box h3 {
+            color: var(--accent);
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        .analogy-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .analogy-step {
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .analogy-step h4 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .analogy-step p {
+            font-size: 14px;
+            color: var(--text-mid);
+        }
+
+        /* ===== TEACHING FLOW ===== */
+        .flow {
+            position: relative;
+            padding-left: 40px;
+        }
+        .flow::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+        .flow-item {
+            position: relative;
+            margin-bottom: 28px;
+        }
+        .flow-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 8px;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        .flow-item h3 {
+            font-size: 17px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .flow-item .time-badge {
+            display: inline-block;
+            background: var(--primary-light);
+            color: #fff;
+            padding: 2px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .flow-item p {
+            font-size: 15px;
+            color: var(--text-mid);
+            line-height: 1.7;
+        }
+        .flow-item .detail-box {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.8;
+        }
+
+        /* ===== DATA HIGHLIGHT ===== */
+        .data-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+        .data-card {
+            text-align: center;
+            padding: 28px 20px;
+            border-radius: var(--radius);
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+        }
+        .data-card .number {
+            font-size: 40px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .data-card .label {
+            font-size: 14px;
+            color: var(--text-mid);
+            margin-top: 6px;
+        }
+
+        /* ===== INSIGHT CARDS ===== */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+        .insight-card {
+            border-radius: var(--radius);
+            padding: 28px;
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+            border-top: 4px solid;
+        }
+        .insight-card:nth-child(1) { border-top-color: var(--primary); }
+        .insight-card:nth-child(2) { border-top-color: var(--accent); }
+        .insight-card:nth-child(3) { border-top-color: var(--success); }
+        .insight-card h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+        .insight-card p {
+            font-size: 14px;
+            color: var(--text-mid);
+            line-height: 1.7;
+        }
+
+        /* ===== REFLECTION ===== */
+        .reflection-box {
+            background: linear-gradient(135deg, #f3e5f5, #e8eaf6);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin: 24px 0;
+        }
+        .reflection-box h3 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        .reflection-box blockquote {
+            font-style: italic;
+            font-size: 17px;
+            color: var(--primary-light);
+            border-left: 4px solid var(--primary-light);
+            padding-left: 20px;
+            margin: 16px 0;
+            line-height: 1.8;
+        }
+
+        /* ===== READING LIST ===== */
+        .reading-list {
+            list-style: none;
+            padding: 0;
+        }
+        .reading-list li {
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+            font-size: 14px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .reading-list li::before {
+            content: '📖';
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.4);
+            font-size: 13px;
+        }
+        .footer a { color: rgba(255,255,255,0.6); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .hero-meta { gap: 15px; }
+            .card { padding: 20px; }
+            .formula-box .formula { font-size: 24px; }
+            .main { padding: 0 12px 60px; }
+        }
+
+        /* ===== PRINT ===== */
+        @media print {
+            body { background: #fff; }
+            .hero { min-height: auto; padding: 40px 20px; page-break-after: always; }
+            .card, .data-card, .info-item { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+    <div class="hero-badge">📚 电路原理 · 第28讲 · 拓展案例教学</div>
+    <h1>从 <span class="highlight">τ = RC</span> 到芯片突围<br>华为「韬(τ)定律」教学设计方案</h1>
+    <p class="hero-sub">以一阶动态电路的时间常数为起点，讲述一个从课堂公式出发、最终改变世界的知识迁移故事</p>
+    <div class="hero-meta">
+        <div class="hero-meta-item">
+            <div class="icon">⏱</div>
+            <span>课时：15–20 分钟</span>
+        </div>
+        <div class="hero-meta-item">
+            <div class="icon">🎯</div>
+            <span>知识迁移 · 思政融合 · 系统思维</span>
+        </div>
+        <div class="hero-meta-item">
+            <div class="icon">🔬</div>
+            <span>一阶动态电路 · RC/RL 电路</span>
+        </div>
+    </div>
+    <div class="scroll-hint">↓ 向下滚动查看完整方案 ↓</div>
+</section>
+
+<!-- ==================== MAIN ==================== -->
+<div class="main">
+
+    <!-- ========== 一、案例背景 ========== -->
+    <div class="section-title">
+        <div class="num">1</div>
+        <h2>案例背景与教学目标</h2>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <h4>适用课程</h4>
+            <p>《电路原理》第28讲 — 一阶动态电路</p>
+        </div>
+        <div class="info-item">
+            <h4>教学时长</h4>
+            <p>15–20 分钟（拓展案例）</p>
+        </div>
+        <div class="info-item">
+            <h4>案例主题</h4>
+            <p>华为τ定律 — 从时间常数到芯片突围</p>
+        </div>
+        <div class="info-item">
+            <h4>教学对象</h4>
+            <p>本科二年级 · 电气/电子/通信类专业</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">📌 事件引入</h3>
+        <p style="color: var(--text-mid); font-size: 15px; line-height: 1.8;">
+            2026年5月25日，华为公司董事、半导体业务部总裁<strong style="color: var(--primary);">何庭波</strong>在 IEEE 国际电路与系统研讨会上正式发布了<strong style="color: var(--accent);">「韬(τ)定律」</strong>，提出以<strong>"时间缩微"替代"几何缩微"</strong>，在全球半导体领域引起了巨大轰动。
+        </p>
+        <p style="color: var(--text-mid); font-size: 15px; line-height: 1.8; margin-top: 12px;">
+            τ 定律的核心，正是《电路原理》第28讲中讲授的<strong>一阶动态电路的时间常数 τ</strong>。τ = RC 这个看似简单的公式，成为了华为在芯片技术突围中的<strong>核心理论基础</strong>。
+        </p>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">🎯 教学目标</h3>
+        <div style="display: grid; gap: 12px;">
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-size: 20px;">①</span>
+                <div><strong>知识深化：</strong>让学生深刻理解时间常数 τ 的物理意义，从"会算 τ = RC"到"理解 τ 决定了信号传播速度"</div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-size: 20px;">②</span>
+                <div><strong>知识迁移：</strong>展示从基础电路理论到前沿芯片设计的跨越，激发学生"我学的公式能改变世界"的信心</div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-size: 20px;">③</span>
+                <div><strong>思政育人：</strong>以华为在制裁逆境中的理论创新为例，培养学生的家国情怀与自主创新意识</div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span style="color: var(--accent); font-size: 20px;">④</span>
+                <div><strong>系统思维：</strong>引导学生从"孤立计算"走向"全栈优化"的工程思维方式</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 二、知识回顾 ========== -->
+    <div class="section-title">
+        <div class="num">2</div>
+        <h2>知识回顾 — 第28讲核心内容</h2>
+    </div>
+
+    <div class="formula-box">
+        <div class="formula">τ = RC</div>
+        <div class="desc">一阶电路的时间常数 —— 信号从输入变化到输出响应所需的特征时间</div>
+    </div>
+
+    <div class="concept-grid">
+        <div class="concept-card zero-input">
+            <h3>⚡ 零输入响应</h3>
+            <p>储能元件（C 或 L）初始有能量，输入为零时，电路依靠初始储能工作。响应按指数规律衰减：<br>
+            <strong>u<sub>C</sub>(t) = U<sub>0</sub> · e<sup>−t/τ</sup></strong></p>
+        </div>
+        <div class="concept-card zero-state">
+            <h3>🔌 零状态响应</h3>
+            <p>储能元件初始无能量，由外部输入激励产生响应。RC 电路充电过程：<br>
+            <strong>u<sub>C</sub>(t) = U<sub>S</sub> · (1 − e<sup>−t/τ</sup>)</strong></p>
+        </div>
+        <div class="concept-card full-resp">
+            <h3>🔄 全响应与三要素法</h3>
+            <p>零输入响应 + 零状态响应的叠加。三要素：<strong>初始值 f(0⁺)</strong>、<strong>稳态值 f(∞)</strong>、<strong>时间常数 τ</strong>。<br>
+            当 t = τ 时，电压充放电至最终值的 <strong>63.2%</strong>。</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">💡 核心认识</h3>
+        <p style="font-size: 15px; color: var(--text-mid); line-height: 1.8;">
+            时间常数 τ 不仅仅是一个"计算题里的参数"——它<strong>决定了电路响应速度的快慢</strong>。τ 越小，电路对输入信号的变化反应越快。这一看似简单的认识，正是华为 τ 定律的出发点。
+        </p>
+    </div>
+
+    <!-- ========== 三、τ定律核心 ========== -->
+    <div class="section-title">
+        <div class="num">3</div>
+        <h2>华为 τ 定律 — 核心思想</h2>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 16px;">🔑 两种缩微路线的对比</h3>
+        <table class="compare-table">
+            <thead>
+                <tr>
+                    <th>对比维度</th>
+                    <th><span class="tag tag-old">传统思路 · 几何缩微</span></th>
+                    <th><span class="tag tag-new">华为思路 · 时间缩微</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>核心目标</strong></td>
+                    <td>缩小晶体管尺寸（纳米级）</td>
+                    <td>降低系统时间常数 τ（纳秒级）</td>
+                </tr>
+                <tr>
+                    <td><strong>优化对象</strong></td>
+                    <td>空间维度 — 栅极间距、线宽</td>
+                    <td>时间维度 — 信号传播延迟</td>
+                </tr>
+                <tr>
+                    <td><strong>依赖条件</strong></td>
+                    <td>EUV 光刻机、先进制程厂</td>
+                    <td>电路设计创新、系统级优化</td>
+                </tr>
+                <tr>
+                    <td><strong>τ = RC 中的切入点</strong></td>
+                    <td>做小晶体管 → R↓C↓ → τ↓</td>
+                    <td>缩短信号路径 → R↓ → τ↓</td>
+                </tr>
+                <tr>
+                    <td><strong>关键手段</strong></td>
+                    <td>光刻精度提升、材料革新</td>
+                    <td>逻辑折叠（Logic Folding）</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="analogy-box">
+        <h3>🏙️ 类比理解：城市交通</h3>
+        <p style="font-size: 15px; color: var(--text-mid); margin-bottom: 4px;">
+            为了更好理解 τ 定律，我们可以用<strong>城市交通</strong>来做类比：
+        </p>
+        <div class="analogy-steps">
+            <div class="analogy-step">
+                <h4>🚗 传统思路（几何缩微）</h4>
+                <p>就像把城市道路修得更窄更密，让每辆车占的空间更小。路修得再窄，车还是要跑完整段距离。</p>
+            </div>
+            <div class="analogy-step">
+                <h4>🏗️ 华为思路（时间缩微）</h4>
+                <p>不纠结路的宽窄，而是让目的地之间离得更近。把原本要绕一大圈的路程，变成直线可达。</p>
+            </div>
+            <div class="analogy-step">
+                <h4>⏱️ τ = RC 的启示</h4>
+                <p>信号从 A 到 B 的时间，不只取决于"路有多宽"（R 的大小），更取决于"路有多长"（信号路径的 R 和 C）。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 四、逻辑折叠 ========== -->
+    <div class="section-title">
+        <div class="num">4</div>
+        <h2>核心工程手段 — 逻辑折叠（Logic Folding）</h2>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">🔍 逻辑折叠 ≠ 3D 堆叠</h3>
+        <p style="font-size: 15px; color: var(--text-mid); line-height: 1.8;">
+            很多人第一反应：这不就是台积电 CoWoS、Intel Foveros 那样的 3D 堆叠吗？<strong>事实并非如此。</strong>
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px;">
+            <div style="background: #fff3e0; border-radius: 12px; padding: 20px;">
+                <h4 style="color: var(--accent); font-size: 15px; margin-bottom: 8px;">📦 3D 堆叠（Stacking）</h4>
+                <p style="font-size: 14px; color: var(--text-mid);">将不同功能的芯片（如 HBM 内存 + GPU）垂直堆叠封装，主要解决<strong>互连带宽</strong>问题。</p>
+            </div>
+            <div style="background: #e8f5e9; border-radius: 12px; padding: 20px;">
+                <h4 style="color: var(--success); font-size: 15px; margin-bottom: 8px;">📐 逻辑折叠（Folding）</h4>
+                <p style="font-size: 14px; color: var(--text-mid);">将<strong>同一关键路径上</strong>的逻辑门分布到上下两层纵向连接，直接缩短信号传播的物理距离。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">🎨 蔡述庭教授的比喻</h3>
+        <div style="background: #f3e5f5; border-radius: 12px; padding: 20px; font-size: 15px; color: var(--text-dark); line-height: 1.8;">
+            <strong>广东工业大学集成电路学院副院长蔡述庭教授</strong>打了个精妙的比方：<br><br>
+            传统芯片是 2D 平面的，像<strong>摊大饼</strong>一样，塞进越多晶体管，饼就越摊越大。逻辑折叠就是把这个"大饼"像<strong>折纸</strong>一样叠起来，往三维空间走。<br><br>
+            <em style="color: var(--primary-light);">"韬定律告诉你，最大的威力在系统层面，是一种整体论的思维。这其实是集成电路研究领域的一种范式革新。"</em>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">⚙️ 从一阶电路角度理解逻辑折叠</h3>
+        <div style="font-size: 15px; color: var(--text-mid); line-height: 1.8;">
+            <p><strong>① 传统 2D 芯片：</strong></p>
+            <p style="margin-left: 20px;">所有逻辑门铺在同一个平面上，导线在金属层里<strong>横向布线</strong>。导线越长，关键路径的 RC 延迟越大，τ 越大。</p>
+            <p style="margin-top: 12px;"><strong>② 逻辑折叠：</strong></p>
+            <p style="margin-left: 20px;">将关键路径上的逻辑门分布在上下两层上，<strong>纵向连接</strong>。原本需要在平面绕路的导线只剩上下一小段垂直连接。</p>
+            <p style="margin-top: 12px;"><strong>③ 对 τ = RC 的影响：</strong></p>
+            <div class="formula-box" style="margin-top: 12px;">
+                <div style="font-size: 18px; color: var(--primary);">导线长度缩短 → R ↓ → τ = RC ↓ → 信号传播速度 ↑</div>
+            </div>
+            <p style="margin-top: 12px;">同一个制程下，芯片的频率就能上去。这正是我们在第28讲学到的核心知识——<strong>时间常数 τ 决定了信号变化的速度</strong>。</p>
+        </div>
+    </div>
+
+    <!-- ========== 五、成果数据 ========== -->
+    <div class="section-title">
+        <div class="num">5</div>
+        <h2>成果数据 — τ 定律的实际成效</h2>
+    </div>
+
+    <div class="data-showcase">
+        <div class="data-card">
+            <div class="number">238</div>
+            <div class="label">MTr/mm² 晶体管密度<br>（麒麟芯片）</div>
+        </div>
+        <div class="data-card">
+            <div class="number">55%</div>
+            <div class="label">等效晶体管密度提升<br>（固定工艺节点）</div>
+        </div>
+        <div class="data-card">
+            <div class="number">41%</div>
+            <div class="label">能效提升<br>（同制程对比）</div>
+        </div>
+        <div class="data-card">
+            <div class="number">3nm</div>
+            <div class="label">性能比肩台积电<br>3纳米工艺</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <p style="font-size: 15px; color: var(--text-mid); line-height: 1.8;">
+            <strong style="color: var(--primary);">华为 Mate 90</strong> 手机上搭载的麒麟芯片，在<strong>不依赖 EUV 光刻机</strong>的前提下，通过 τ 定律指导的设计创新，实现了可与台积电 3 纳米工艺芯片<strong>比肩</strong>的性能。
+        </p>
+    </div>
+
+    <!-- ========== 六、范式转变 ========== -->
+    <div class="section-title">
+        <div class="num">6</div>
+        <h2>思维范式的转变</h2>
+    </div>
+
+    <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 16px;">🔬 从摩尔定律到 τ 定律</h3>
+        <div style="font-size: 15px; color: var(--text-mid); line-height: 1.8;">
+            <p><strong>摩尔定律</strong>的精髓：晶体管尺寸每两年缩小约一半 → 集成度翻倍 → 性能提升。</p>
+            <p style="margin-top: 12px;"><strong>华为的洞察：</strong>2019 年受制裁后，比同行更早撞上"墙"，也因此更早意识到——</p>
+            <div style="background: #fff8e1; border-radius: 10px; padding: 16px 20px; margin: 12px 0; font-weight: 600; color: var(--accent);">
+                摩尔定律演进的本质，并不是缩小晶体管尺寸本身，<br>
+                而在于尺寸缩微带来的收益：更快的开关速度、更短的信号传输距离、集成更多的逻辑功能。
+            </div>
+            <p>如果可以直接优化"更快的开关速度"和"更短的信号传输距离"，<strong>为什么非要先缩小尺寸？</strong></p>
+            <p style="margin-top: 12px;">这正是从<strong>整体论</strong>的思维方式中，τ 定律应运而生。</p>
+        </div>
+    </div>
+
+    <div class="formula-box">
+        <div class="formula" style="font-size: 24px;">最终决定芯片运行速度的，从来都不是晶体管的绝对数量，<br>而是信号在整个系统中传播的时间。</div>
+    </div>
+
+    <!-- ========== 七、案例启示 ========== -->
+    <div class="section-title">
+        <div class="num">7</div>
+        <h2>案例启示 — 三大核心感悟</h2>
+    </div>
+
+    <div class="insight-grid">
+        <div class="insight-card">
+            <h3 style="color: var(--primary);">📐 基础理论的价值</h3>
+            <p>τ = RC 这个写在任何一本电路原理教材前五十页里的公式，高中生都能看懂。但它却成为了华为芯片突围的<strong>核心理论工具</strong>。最基础的理论，往往蕴含着最强大的力量。</p>
+        </div>
+        <div class="insight-card">
+            <h3 style="color: var(--accent);">🔗 知识迁移的力量</h3>
+            <p>从一阶动态电路到芯片设计，知识迁移的跨度如此之大，但内核却如此统一——都是关于<strong>"时间"的优化</strong>。当你真正理解了公式背后的物理本质，就有机会创造出下一个"定律"。</p>
+        </div>
+        <div class="insight-card">
+            <h3 style="color: var(--success);">🌐 系统思维的重要性</h3>
+            <p>τ 定律不是孤立地优化某一个环节，而是从<strong>器件到系统全栈优化</strong>。它提供了一条不依赖最先进制程设备、通过设计创新追平工艺代差的可操作路径。</p>
+        </div>
+    </div>
+
+    <!-- ========== 八、教学流程 ========== -->
+    <div class="section-title">
+        <div class="num">8</div>
+        <h2>教学流程设计（15–20 分钟）</h2>
+    </div>
+
+    <div class="flow">
+        <div class="flow-item">
+            <h3>环节一：复习导入 <span class="time-badge">3 分钟</span></h3>
+            <p>教师快速回顾时间常数 τ 的定义和物理意义：</p>
+            <div class="detail-box">
+                "同学们，上节课我们学了一阶电路的零输入响应、零状态响应和三要素法。谁能告诉我，τ = RC 中的 τ 代表什么物理意义？"<br><br>
+                → 引导学生回答：<em>信号从输入变化到输出响应所需的特征时间；t = τ 时，电压达到终值的 63.2%</em><br><br>
+                "很好。那大家猜猜，这个看似简单的 τ = RC，最近为什么刷爆了科技圈？"
+            </div>
+        </div>
+
+        <div class="flow-item">
+            <h3>环节二：案例讲述 <span class="time-badge">10 分钟</span></h3>
+            <div class="detail-box">
+                <strong>① 抛出新闻（1 min）：</strong>展示何庭波发布 τ 定律的新闻截图，制造悬念。<br><br>
+                <strong>② 回顾 τ 的定义（2 min）：</strong>在黑板上写出 τ = RC，回顾 RC 电路充放电曲线，强调 τ 决定了响应速度。<br><br>
+                <strong>③ 引出 τ 定律的核心思想（3 min）：</strong>用城市交通类比，讲解"几何缩微 vs 时间缩微"的区别。展示对比表格。<br><br>
+                <strong>④ 讲解逻辑折叠（3 min）：</strong>用 2D 平面铺逻辑门 vs 折叠后纵向连接的示意图（可手绘），分析导线长度缩短如何降低 τ = RC。引用蔡述庭教授"摊大饼→折纸"的比喻。<br><br>
+                <strong>⑤ 展示成果数据（1 min）：</strong>麒麟芯片 238 MTr/mm²、55% 密度提升、41% 能效提升。
+            </div>
+        </div>
+
+        <div class="flow-item">
+            <h3>环节三：互动讨论 <span class="time-badge">5 分钟</span></h3>
+            <p>引导学生思考与讨论：</p>
+            <div class="detail-box">
+                <strong>讨论题 1：</strong>"如果让你设计一个芯片，在 τ = RC 的框架下，你会从哪些角度入手来降低 τ？"<br>
+                <em>（预期回答方向：减小 R → 缩短导线 / 增大导线截面积；减小 C → 降低寄生电容；从电路拓扑上减少关键路径长度）</em><br><br>
+                <strong>讨论题 2：</strong>"华为是在什么背景下提出 τ 定律的？这对你的专业学习和未来职业有什么启发？"<br>
+                <em>（引导方向：制裁逆境 → 自主创新 → 基础理论的价值 → 知识迁移的力量）</em>
+            </div>
+        </div>
+
+        <div class="flow-item">
+            <h3>环节四：总结升华 <span class="time-badge">2 分钟</span></h3>
+            <div class="detail-box">
+                "今天这节课，我们看到了一个从电路原理课堂出发，最终改变世界的知识迁移故事。<br><br>
+                <strong>三个关键词：</strong><br>
+                ① <strong>基础理论</strong> —— τ = RC，教材前五十页的公式，却是芯片突围的核心武器。<br>
+                ② <strong>知识迁移</strong> —— 从一阶电路到芯片设计，跨度巨大但内核统一。<br>
+                ③ <strong>系统思维</strong> —— 不纠结于单一参数，而是全栈协同优化。<br><br>
+                <strong>最后送大家一句话：</strong>当你真正理解了 τ = RC 背后的物理本质，你就有机会创造出下一个'定律'。"
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 九、课后延伸 ========== -->
+    <div class="section-title">
+        <div class="num">9</div>
+        <h2>课后延伸阅读</h2>
+    </div>
+
+    <div class="card">
+        <ul class="reading-list">
+            <li>铸剑六年，一尺量天下 —— 华为韬(τ)定律：当芯片的尽头不再是纳米，而是纳秒</li>
+            <li>一个字母搅动全球芯片圈！华为的"τ(tāo)定律"到底是个什么东西？</li>
+            <li>从"挤空间"到"抢时间"：华为韬定律如何改写科技底层规则？</li>
+            <li>深入理解华为提出的"韬(τ)定律"：从空间到时间缩微、逻辑折叠及全栈协同设计</li>
+            <li>【南方】从"摊大饼"到"折叠"，集成电路专家解读华为韬定律</li>
+            <li>"韬定律"异军突起！半导体工艺发展又有新方向？</li>
+        </ul>
+    </div>
+
+    <!-- ========== 十、教学反思 ========== -->
+    <div class="section-title">
+        <div class="num">10</div>
+        <h2>教学反思与感悟</h2>
+    </div>
+
+    <div class="reflection-box">
+        <h3>💬 教师反思</h3>
+        <blockquote>
+            "这个案例让每一位电路原理教师和学生都感到振奋——我们每天都在讲授的 τ = RC，竟然成为了中国芯片产业突围的关键理论工具。"
+        </blockquote>
+        <blockquote>
+            "当芯片的尽头不再是纳米，而是纳秒，我们电路原理课堂上讲授的'时间常数'，就从一个单纯的电路参数，升级为了整个半导体产业的'新指挥棒'。"
+        </blockquote>
+        <p style="font-size: 15px; color: var(--text-mid); line-height: 1.8; margin-top: 16px;">
+            作为电路原理课程的教师，我们有责任让学生看到：<strong>他们今天在课堂上学习的每一个公式，都可能在未来某个时刻，成为改变世界的工具。</strong>
+        </p>
+        <p style="font-size: 15px; color: var(--text-mid); line-height: 1.8; margin-top: 12px;">
+            τ 定律的教学价值不仅在于知识本身，更在于它向我们展示了一种<strong>思维方式的转变</strong>——从"怎么算"到"怎么用"，从"孤立参数"到"系统优化"，从"基础理论"到"改变世界"。
+        </p>
+    </div>
+
+</div><!-- end .main -->
+
+<!-- ==================== FOOTER ==================== -->
+<div class="footer">
+    <p>《电路原理》第28讲 拓展案例教学设计 · 华为 τ 定律</p>
+    <p style="margin-top: 8px;">© 电路原理教学团队 · 仅供教学参考</p>
+</div>
+
+</body>
+</html>
